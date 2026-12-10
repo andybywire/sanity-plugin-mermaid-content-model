@@ -17,7 +17,7 @@
  * to catch that regression at the only layer where it shows up.
  *
  * Scope: dependency resolution only. It does **not** assert Node `engines`
- * (Sanity 6 requires Node >=22.12) — `npm install` only warns on EBADENGINE
+ * (Sanity 6 requires Node >=22.12, Sanity 7 >=22.21) — `npm install` only warns on EBADENGINE
  * unless engine-strict is set, and that floor is the consumer's chosen Sanity
  * major's concern, not the plugin's. It also doesn't run the Studio: this
  * catches the *shape* of the install, not runtime behaviour.
@@ -44,10 +44,12 @@ const PKG = 'sanity-plugin-mermaid-content-model'
 // Sanity v5 and Studio 6.0–6.9.1 ship UI v3 and are served by the 1.x line, so
 // they're deliberately not tested — that would assert support we don't claim.
 //
-// Two legs, because they fail in different ways:
+// Three legs, because they fail in different ways:
 //   - pinned 6.9.2 proves the *declared* floor actually works, not just current.
 //   - ^6.9.2 resolves the newest 6.x, so the day Sanity ships a Studio on a UI
 //     major we don't range over, this leg goes red on its own.
+//   - ^7 does the same for Studio 7, which raises the React and
+//     styled-components floors its consumers install (19.3.1, 6.7.0).
 const STUDIOS = [
   {
     name: 'Sanity 6.9.2 (declared floor) / React 19',
@@ -65,6 +67,15 @@ const STUDIOS = [
       'react-dom': '^19.2.0',
       sanity: '^6.9.2',
       'styled-components': '^6.1.0',
+    },
+  },
+  {
+    name: 'Sanity ^7 (newest 7.x) / React 19.3',
+    deps: {
+      react: '^19.3.1',
+      'react-dom': '^19.3.1',
+      sanity: '^7',
+      'styled-components': '^6.7.0',
     },
   },
 ]
