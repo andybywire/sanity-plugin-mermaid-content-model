@@ -5,6 +5,12 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.0](https://github.com/andybywire/sanity-plugin-mermaid-content-model/compare/v2.0.0...v2.1.0) (2026-12-10)
+
+### Features
+
+* support Sanity Studio 7 ([ee14e46](https://github.com/andybywire/sanity-plugin-mermaid-content-model/commit/ee14e46857d5d88e211531e16fe063f0b018f5ef)), closes [#52](https://github.com/andybywire/sanity-plugin-mermaid-content-model/issues/52)
+
 ## [2.0.0](https://github.com/andybywire/sanity-plugin-mermaid-content-model/compare/v1.0.1...v2.0.0) (2026-09-18)
 
 ### ⚠ BREAKING CHANGES
