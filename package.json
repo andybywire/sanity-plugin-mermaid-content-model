@@ -54,7 +54,7 @@
     "@sanity/ui": "^4",
     "react": "^19.2",
     "react-dom": "^19.2",
-    "sanity": "^6.9.2"
+    "sanity": "^6.9.2 || ^7.0.0-0"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
@@ -63,11 +63,11 @@
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^9.39.5",
     "@sanity/browserslist-config": "^1.0.5",
-    "@sanity/code-input": "^7.3.12",
+    "@sanity/code-input": "^8.0.1",
     "@sanity/eslint-config-studio": "^6.0.0",
     "@sanity/pkg-utils": "^10.9.2",
     "@sanity/semantic-release-preset": "^6.0.0",
-    "@sanity/types": "^6.19.0",
+    "@sanity/types": "^7.0.0",
     "@sanity/ui": "^4.4.9",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -89,8 +89,8 @@
     "prettier-plugin-packagejson": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^6.19.0",
-    "sanity-plugin-taxonomy-manager": "^6.0.0",
+    "sanity": "^7.0.0",
+    "sanity-plugin-taxonomy-manager": "^6.5.1",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
   },

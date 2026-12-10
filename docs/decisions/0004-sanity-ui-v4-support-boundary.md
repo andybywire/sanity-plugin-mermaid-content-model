@@ -3,6 +3,8 @@
 **Status:** accepted · 2026-09-17
 **Context:** issue #48 · supersedes the peer ranges set in [ADR 0003](0003-v1-release-criteria.md)
 
+> **Extended by [ADR 0005](0005-studio-7-support.md)** (2026-12-10). The `sanity` peer also admits Studio 7, as `^6.9.2 || ^7.0.0-0`, and development moved to Studio 7 with a CI job holding the 6.9.2 floor. The other rows in the table below are unchanged.
+
 ## Context
 
 `sanity@6.9.2` moved the Studio's own `@sanity/ui` dependency from v3 to v4 (6.9.1 pulls `^3.5.1`, 6.9.2 pulls `^4.0.1`). Sanity depends on `@sanity/ui`; it does not peer it.
