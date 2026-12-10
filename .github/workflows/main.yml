@@ -120,17 +120,61 @@ jobs:
       # duplicate major into one copy. See docs/sanity-ui-v4-migration.md.
       - run: pnpm run test:studio-install
 
+  floor:
+    needs: build
+    # Skippable alongside the test matrix when fast-tracking a release.
+    if: github.event.inputs.test != 'false'
+    runs-on: ubuntu-latest
+    name: Studio 6.9.2 floor
+    # The peer range promises Studio 6 back to 6.9.2 (`^6.9.2 || ^7.0.0-0`), but the
+    # devDeps and the dev Studio are on Studio 7, so nothing else would notice code
+    # that leans on a newer release. This puts the floor in place and runs typecheck
+    # and tests on it. The tests include the archetype tests, which re-verify the
+    # `@internal` `_original.types` seam (ADR 0002) on the oldest Studio we claim.
+    # `Consumer install` proves the floor installs; this proves the code holds on it.
+    # Keep the version in step with the peer range and test-studio-install.mjs.
+    env:
+      SANITY_FLOOR: 6.9.2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          cache: pnpm
+          node-version: lts/*
+      # `--filter=!studio` matters here for correctness, not just speed: the
+      # archetype tests live under studio/, so an installed studio/node_modules
+      # would carry Studio 7 and shadow the floor.
+      - run: pnpm install --frozen-lockfile --filter=!studio
+      # Swapped in on the runner, never committed. `sanity` pins its own
+      # `@sanity/types` exactly, so the two move together. `@sanity/code-input` 8
+      # warns that it wants ^6.27: it's a dev-only plugin the archetype tests
+      # compose, never shipped, and the tests run it on the floor here.
+      - run: pnpm add -D -w sanity@$SANITY_FLOOR @sanity/types@$SANITY_FLOOR
+      # Fail loudly if anything shadows the floor, rather than quietly testing 7.
+      - name: Assert the code and tests resolve the floor
+        run: |
+          node -e '
+            for (const dir of ["src", "studio/archetypes"]) {
+              const v = require(require.resolve("sanity/package.json", {paths: [dir]})).version
+              console.log(`${dir} -> sanity ${v}`)
+              if (v !== process.env.SANITY_FLOOR) process.exit(1)
+            }
+          '
+      - run: pnpm run typecheck
+      - run: pnpm test
+
   release:
     permissions:
       contents: write # publish a GitHub release + push the changelog/version commit
       issues: write # comment on released issues
       pull-requests: write # comment on released PRs
       id-token: write # OIDC trusted publishing to npm (tokenless) + provenance
-    needs: [build, test, install]
-    # Run on push to main (after build/test/install pass) or a manual dispatch with
-    # release=true. A skipped job reports 'skipped', not 'failure', so fast-tracking
-    # still works.
-    if: always() && needs.build.result != 'failure' && needs.test.result != 'failure' && needs.test.result != 'cancelled' && needs.install.result != 'failure' && needs.install.result != 'cancelled' && (github.event_name == 'push' || github.event.inputs.release == 'true')
+    needs: [build, test, install, floor]
+    # Run on push to main (after build/test/install/floor pass) or a manual dispatch
+    # with release=true. A skipped job reports 'skipped', not 'failure', so
+    # fast-tracking still works.
+    if: always() && needs.build.result != 'failure' && needs.test.result != 'failure' && needs.test.result != 'cancelled' && needs.install.result != 'failure' && needs.install.result != 'cancelled' && needs.floor.result != 'failure' && needs.floor.result != 'cancelled' && (github.event_name == 'push' || github.event.inputs.release == 'true')
     runs-on: ubuntu-latest
     name: Semantic release
     steps:
