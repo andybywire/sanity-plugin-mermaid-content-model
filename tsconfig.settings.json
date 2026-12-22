@@ -5,8 +5,8 @@
 
     "target": "esnext",
     "lib": ["esnext", "dom", "dom.iterable"],
-    "jsx": "preserve",
-    "module": "preserve",
+    "jsx": "react-jsx",
+    "module": "esnext",
     "moduleResolution": "bundler",
     "esModuleInterop": true,
     "resolveJsonModule": true,

@@ -125,8 +125,8 @@ jobs:
     # Skippable alongside the test matrix when fast-tracking a release.
     if: github.event.inputs.test != 'false'
     runs-on: ubuntu-latest
-    name: Studio 6.9.2 floor
-    # The peer range promises Studio 6 back to 6.9.2 (`^6.9.2 || ^7.0.0-0`), but the
+    name: Studio 6.27.0 floor
+    # The peer range promises Studio 6 back to 6.27.0 (`^6.27.0 || ^7.0.0`), but the
     # devDeps and the dev Studio are on Studio 7, so nothing else would notice code
     # that leans on a newer release. This puts the floor in place and runs typecheck
     # and tests on it. The tests include the archetype tests, which re-verify the
@@ -134,7 +134,7 @@ jobs:
     # `Consumer install` proves the floor installs; this proves the code holds on it.
     # Keep the version in step with the peer range and test-studio-install.mjs.
     env:
-      SANITY_FLOOR: 6.9.2
+      SANITY_FLOOR: 6.27.0
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -147,9 +147,7 @@ jobs:
       # would carry Studio 7 and shadow the floor.
       - run: pnpm install --frozen-lockfile --filter=!studio
       # Swapped in on the runner, never committed. `sanity` pins its own
-      # `@sanity/types` exactly, so the two move together. `@sanity/code-input` 8
-      # warns that it wants ^6.27: it's a dev-only plugin the archetype tests
-      # compose, never shipped, and the tests run it on the floor here.
+      # `@sanity/types` exactly, so the two move together.
       - run: pnpm add -D -w sanity@$SANITY_FLOOR @sanity/types@$SANITY_FLOOR
       # Fail loudly if anything shadows the floor, rather than quietly testing 7.
       - name: Assert the code and tests resolve the floor
