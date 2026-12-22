@@ -12,9 +12,9 @@
  * structurally cannot make: in a pnpm workspace (and in Vite's dev dep-optimizer)
  * a single bare specifier is shared app-wide, so a duplicate-major bug is
  * invisible locally while breaking real installs. See
- * docs/sanity-ui-v4-migration.md. Declaring `@sanity/ui` as a regular dependency
- * rather than a peer is what reintroduces that second copy, so this guard exists
- * to catch that regression at the only layer where it shows up.
+ * docs/sanity-ui-v4-migration.md. A `@sanity/ui` range that doesn't overlap the
+ * host's is what reintroduces that second copy, so this guard exists to catch
+ * that regression at the only layer where it shows up.
  *
  * Scope: dependency resolution only. It does **not** assert Node `engines`
  * (Sanity 6 requires Node >=22.12, Sanity 7 >=22.21) — `npm install` only warns on EBADENGINE
@@ -39,33 +39,32 @@ const PKG = 'sanity-plugin-mermaid-content-model'
 // Minimal but realistic Studios — carrying the deps a real `sanity` studio has
 // and nothing padded, so a genuinely missing peer surfaces.
 //
-// Sanity **6.9.2** is the floor: that exact release is where `sanity` moved its
-// `@sanity/ui` dependency from v3 to v4 (6.9.1 pulls ^3.5.1, 6.9.2 pulls ^4.0.1).
-// Sanity v5 and Studio 6.0–6.9.1 ship UI v3 and are served by the 1.x line, so
-// they're deliberately not tested — that would assert support we don't claim.
+// Sanity **6.27.0** is the floor. Studio 6.9.2–6.26 is served by the 2.x line,
+// and Sanity v5 and Studio 6.0–6.9.1 (UI v3) by the 1.x line, so they're
+// deliberately not tested — that would assert support we don't claim.
 //
 // Three legs, because they fail in different ways:
-//   - pinned 6.9.2 proves the *declared* floor actually works, not just current.
-//   - ^6.9.2 resolves the newest 6.x, so the day Sanity ships a Studio on a UI
+//   - pinned 6.27.0 proves the *declared* floor actually works, not just current.
+//   - ^6.27.0 resolves the newest 6.x, so the day Sanity ships a Studio on a UI
 //     major we don't range over, this leg goes red on its own.
 //   - ^7 does the same for Studio 7, which raises the React and
 //     styled-components floors its consumers install (19.3.1, 6.7.0).
 const STUDIOS = [
   {
-    name: 'Sanity 6.9.2 (declared floor) / React 19',
+    name: 'Sanity 6.27.0 (declared floor) / React 19',
     deps: {
       react: '^19.2.0',
       'react-dom': '^19.2.0',
-      sanity: '6.9.2',
+      sanity: '6.27.0',
       'styled-components': '^6.1.0',
     },
   },
   {
-    name: 'Sanity ^6.9.2 (newest 6.x) / React 19',
+    name: 'Sanity ^6.27.0 (newest 6.x) / React 19',
     deps: {
       react: '^19.2.0',
       'react-dom': '^19.2.0',
-      sanity: '^6.9.2',
+      sanity: '^6.27.0',
       'styled-components': '^6.1.0',
     },
   },
@@ -161,8 +160,8 @@ function checkSharedCopy(dir, name) {
     }
   }
 
-  // A copy nested under our own package is the signature of declaring something
-  // the host owns as a dependency instead of a peer.
+  // A copy nested under our own package is the signature of a dependency range
+  // that doesn't overlap the host's.
   const privateCopy = path.join(nm, PKG, 'node_modules', ...name.split('/'), 'package.json')
   if (existsSync(privateCopy)) {
     const {version} = createRequire(privateCopy)(privateCopy)
@@ -239,7 +238,7 @@ function reportStudio(studio, result) {
     console.error(
       `            The host Studio must be the single source of these. For @sanity/ui,\n` +
         `            two copies mean two React contexts and the plugin's hooks stop seeing\n` +
-        `            the Studio's providers — so it must stay a peer dependency.`,
+        `            the Studio's providers — so the plugin's range must overlap the Studio's.`,
     )
     return false
   }
